@@ -1,3 +1,14 @@
+definition o2r/billing_account {
+	permission delete_billing_account = t_workspace->delete_billing_account
+	permission edit = edit_billing_account
+	permission edit_billing_account = t_workspace->edit_billing_account
+	permission manage = delete_billing_account
+	permission view = view_billing_account
+	permission view_billing_account = t_workspace->view_billing_account
+	permission workspace = t_workspace
+	relation t_workspace: rbac/workspace
+}
+
 definition kessel/lock {
 	permission version = t_version
 	relation t_version: kessel/lockversion
@@ -13,33 +24,30 @@ definition rbac/group {
 definition rbac/principal {}
 
 definition rbac/role {
-	permission use_widget = t_use_widget
-	relation t_use_widget: rbac/principal:*
-	permission view_widget = t_view_widget
-	relation t_view_widget: rbac/principal:*
+	permission delete_billing_account = t_delete_billing_account
+	relation t_delete_billing_account: rbac/principal:*
+	permission edit_billing_account = t_edit_billing_account
+	relation t_edit_billing_account: rbac/principal:*
+	permission view_billing_account = t_view_billing_account
+	relation t_view_billing_account: rbac/principal:*
 }
 
 definition rbac/role_binding {
+	permission delete_billing_account = (subject & t_granted->delete_billing_account)
+	permission edit_billing_account = (subject & t_granted->edit_billing_account)
 	permission granted = t_granted
 	relation t_granted: rbac/role
 	permission subject = t_subject
 	relation t_subject: rbac/principal | rbac/group#member
-	permission use_widget = (subject & t_granted->use_widget)
-	permission view_widget = (subject & t_granted->view_widget)
-}
-
-definition rbac/widget {
-	permission use = t_workspace->use_widget
-	permission view = t_workspace->view_widget + use
-	permission workspace = t_workspace
-	relation t_workspace: rbac/workspace
+	permission view_billing_account = (subject & t_granted->view_billing_account)
 }
 
 definition rbac/workspace {
+	permission delete_billing_account = t_user_grant->delete_billing_account + t_parent->delete_billing_account
+	permission edit_billing_account = t_user_grant->edit_billing_account + t_parent->edit_billing_account
 	permission parent = t_parent
 	relation t_parent: rbac/workspace
-	permission use_widget = t_user_grant->use_widget + t_parent->use_widget
 	permission user_grant = t_user_grant
 	relation t_user_grant: rbac/role_binding
-	permission view_widget = t_user_grant->view_widget + t_parent->view_widget
+	permission view_billing_account = t_user_grant->view_billing_account + t_parent->view_billing_account
 }
